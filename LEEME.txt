@@ -1,0 +1,114 @@
+﻿OPTIMIZADOR DE RENDIMIENTO PARA TPV CON ÁGORA  (v2.0)
+=====================================================
+
+Pensado para TPV de hostelería con Ágora (IGT Microelectronics), SQL Server,
+cajones automáticos (ACM: CashDro, CashGuard, Cashlogy, Glory, CashKeeper...),
+datáfonos, impresoras de tickets/cocina y envío de correo.
+Detecta solo si el equipo es SERVIDOR Ágora o PUESTO (cliente) y actúa en consecuencia.
+
+CÓMO USARLO
+-----------
+1. Copia la carpeta "Optimizador-TPV" al TPV (USB, red...).
+2. Inicia sesión con el usuario de la caja (con permisos de administrador; si no,
+   pedirá la contraseña de un administrador).
+3. Hazlo con el local CERRADO. Cierra AgoraPos (el servidor Ágora puede seguir).
+4. Doble clic en EJECUTAR-OPTIMIZADOR.bat -> opción 1.
+5. Reinicia al terminar. La mejora completa se nota después del reinicio.
+6. Repite en cada puesto. En el SERVIDOR es donde más se nota.
+
+Ejecútalo desde la sesión del usuario de la caja: algunos ajustes son por usuario.
+
+LO ESPECÍFICO DE ÁGORA (pasos 9, 10, 11 y 13)
+---------------------------------------------
+* SQL Server (base de datos igtpos):
+  - Desactiva AUTO_CLOSE. Con él activado, SQL cierra la base de datos en cuanto
+    no hay conexiones y la reabre "en frío" => tirones al abrir mesas, cobrar o
+    sacar informes. Es la mejora que más se nota.
+  - Desactiva AUTO_SHRINK si estuviera activo.
+  - Activa "optimize for ad hoc workloads" (más RAM útil para datos).
+  - En ediciones que no son Express, limita la RAM de SQL para no ahogar a Ágora.
+  - Desactiva la telemetría de SQL Server (SQLTELEMETRY / sqlceip.exe).
+  - SQL Server y el servicio Ágora: arranque automático y se reinician solos si se caen.
+* Prioridad permanente (también tras reiniciar):
+  AgoraPos y AgoraServer en ALTA, SQL Server y software de ACM en SUPERIOR A NORMAL.
+* AgoraPos/AgoraAdmin son Electron (Chromium): se fuerza la GPU de alto rendimiento.
+* Sin "EcoQoS": Windows deja de frenar el servidor Ágora y SQL en segundo plano.
+* Antivirus: excluye del análisis en tiempo real la carpeta de Ágora, sus datos
+  de usuario (agora-restaurant-*), la carpeta DATA de SQL Server y sqlservr.exe
+  (recomendación oficial de Microsoft para SQL Server). Pregunta antes.
+* Red: si la red local está como PÚBLICA la pasa a PRIVADA (pregunta antes) y,
+  en el servidor, abre en el firewall solo los puertos de Ágora (8982-8984,
+  detectados automáticamente) y solo para red privada: puestos, PDA y KDS.
+  Avisa si un puesto va por WiFi.
+
+CAJONES AUTOMÁTICOS (ACM), DATÁFONOS Y PERIFÉRICOS
+--------------------------------------------------
+* Quita el ahorro de energía a USB, HID y adaptadores serie (FTDI, Prolific,
+  CH340, COM): evita que el ACM, el visor, la báscula o la impresora "se pierdan".
+* Desactiva la suspensión selectiva USB y el inicio rápido de Windows.
+* Windows Update deja de cambiar drivers (FTDI/Prolific/impresoras): es la causa
+  típica de que el ACM o la impresora dejen de responder tras una actualización.
+  Los drivers nuevos se instalan a mano desde el fabricante.
+* Los servicios de ACM detectados se reinician solos si se caen.
+* NUNCA se desactiva ni se quita del inicio nada de: Ágora, SQL Server, CashDro,
+  CashGuard, Cashlogy, Glory, CashKeeper, Azkoyen, datáfonos (Redsys, Paycomet,
+  Comercia, Ingenico, Verifone), básculas (Dibal, Epelsa, Mettler, Bizerba),
+  drivers FTDI/Prolific/Epson/Bixolon/Citizen y soporte remoto (AnyDesk,
+  TeamViewer, Tailscale, Radmin, RustDesk...).
+
+RESTO DE LA OPTIMIZACIÓN (17 pasos en total)
+--------------------------------------------
+ 1. Punto de restauración + copia de cada valor modificado.
+ 2. Plan de energía "TPV Maximo Rendimiento" (CPU 100 %, turbo, sin suspensión).
+ 3. ~30 servicios inútiles fuera (telemetría, indexado, Superfetch, Xbox, fax...).
+ 4. Tareas programadas de telemetría y diagnóstico fuera.
+ 5. Anuncios, widgets, Copilot, Recall, búsqueda web y apps en segundo plano fuera.
+ 6. CPU al programa en primer plano, efectos visuales en modo rendimiento, NTFS.
+ 7. Programas de inicio inútiles fuera (OneDrive, Teams, Spotify...).
+ 8. Impresión (cola automática con autorreinicio, impresora predeterminada fija),
+    correo (TLS 1.2 para Gmail/Office 365) y hora sincronizada (Verifactu/TicketBAI).
+ 9-11. Ágora, SQL Server, red y periféricos (ver arriba).
+12. Windows Update sin reinicios 7-23 h; antivirus analiza a las 03:00 con poca CPU.
+13. Prioridades y exclusiones del antivirus (ver arriba).
+14. (Opcional) Quita juegos, Xbox, noticias... Conserva Outlook, Correo, Calculadora.
+15. Limpieza (temporales, caché de Windows Update, impresión atascada, papelera).
+    La limpieza profunda opcional incluye DISM y compilación .NET pendiente.
+    NUNCA toca la carpeta Backups de Ágora ni la base de datos.
+16. TRIM del SSD / desfragmentado de disco mecánico; avisa si el disco falla.
+17. Comprueba impresión, red, DNS, firewall, hora, servidor Ágora (puertos),
+    SQL Server y servicios de ACM, y muestra tabla ANTES / DESPUÉS.
+
+Se mantiene el teclado táctil (Ágora usa teclado en pantalla), lectores de
+tarjetas/DNIe, Bluetooth y escáneres.
+
+INFORME (opción 3)
+------------------
+Diagnóstico completo guardado como .txt en esta carpeta: hardware, salud del
+disco, impresoras y cola, Ágora (versión, rol, puertos, firewall, perfil de red,
+prioridad), SQL Server (edición, actualizaciones, tamaño de la BD frente al límite
+de 10 GB de Express, AUTO_CLOSE, log), ACM/datáfonos y puertos COM, correo SMTP,
+programas de inicio y recomendaciones. Útil para pasarlo antes de optimizar.
+
+DESHACER
+--------
+Opción 4 (RESTAURAR) -> T (todas). Deshace también lo de SQL Server, firewall,
+perfil de red, prioridades y exclusiones del antivirus.
+Además existe el punto de restauración de Windows (rstrui.exe).
+Copias: C:\ProgramData\OptimizadorTPV\Copias    Registros: ...\OptimizadorTPV\Logs
+
+DESPLIEGUE SIN PREGUNTAS (muchos TPV)
+-------------------------------------
+EJECUTAR-OPTIMIZADOR.bat -Modo Optimizar -QuitarApps -Silencioso -Reiniciar
+
+  Ágora se detecta solo. Opciones extra:
+  -ProgramaTPV "otro.exe"     prioriza además otro programa
+  -CarpetaTPV "C:\Carpeta"    excluye además otra carpeta del antivirus
+  -SinExclusiones             no añade exclusiones al antivirus
+  Otros modos: -Modo Informe | -Modo Limpieza | -Modo Restaurar -Silencioso
+
+NOTAS
+-----
+* El usuario de Windows debe ser administrador de SQL Server para los ajustes
+  de la base de datos (si no, se avisa y se sigue con lo demás).
+* Al desactivar la indexación, la búsqueda dentro de Outlook de escritorio es
+  más lenta (enviar y recibir correo funciona igual).
